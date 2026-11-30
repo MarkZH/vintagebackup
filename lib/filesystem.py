@@ -88,7 +88,8 @@ def find_unique_path(path: Path) -> Path | None:
         path: The original path that unique_path_name() would be called on.
 
     Returns:
-        path: The original path or a renamed version. Higher numbered versions are preferred.
+        path: The original path or a renamed version. Higher numbered versions are preferred. None
+            is returned if no such file exists.
     """
     result: Path | None = None
     if path.exists():
