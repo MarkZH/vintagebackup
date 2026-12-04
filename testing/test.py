@@ -4341,6 +4341,39 @@ class BackupLockTests(TestCaseWithTemporaryFilesAndFolders):
 
         self.assertFalse(lock_path.is_file(follow_symlinks=False))
 
+    def test_delete_lock_deletes_stale_lock(self) -> None:
+        """Test that the --delete-lock option deletes an existing lock."""
+        stale_lock = lock.Backup_Lock(self.backup_path, "create stale lock")
+        stale_lock.acquire_lock()
+        exit_code = main.main(["--delete-lock", "-b", str(self.backup_path)], testing=True)
+        self.assertEqual(exit_code, 0)
+        self.assertFalse(stale_lock.lock_file_path.exists())
+
+    def test_delete_lock_raises_error_when_lock_does_not_exist(self) -> None:
+        """Test that attempting to delete a non-existent lock prints an error message."""
+        with self.assertLogs(level=logging.INFO) as logs:
+            exit_code = main_no_log(["--delete-lock", "-b", str(self.backup_path)])
+
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(logs.output, [f"ERROR:root:There is no lock file in {self.backup_path}"])
+
+    def test_delete_lock_raises_error_when_no_backup_folder_specified(self) -> None:
+        """Test that a missing --backup-folder argument prints an error message."""
+        with self.assertLogs(level=logging.INFO) as logs:
+            exit_code = main_no_log(["--delete-lock"])
+
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(logs.output, ["ERROR:root:Backup folder not specified."])
+
+    def test_delete_lock_raises_error_when_non_existent_backup_folder_specified(self) -> None:
+        """Test that a non-existent --backup-folder argument prints an error message."""
+        with self.assertLogs(level=logging.INFO) as logs:
+            non_existent = self.backup_path.parent/"non-existent"
+            exit_code = main_no_log(["--delete-lock", "-b", str(non_existent)])
+
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(logs.output, [f"ERROR:root:Could not find backup folder: {non_existent}"])
+
 
 class CopyProbabilityTests(TestCaseWithTemporaryFilesAndFolders):
     """Test that copy probability or hard link count causes identical files to be copied."""
