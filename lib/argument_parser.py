@@ -41,7 +41,7 @@ def format_paragraphs(lines: str, line_length: int) -> str:
 
 def format_text(lines: str) -> str:
     """
-    Format unindented paragraphs (program description, epilogue, and group descriptions).
+    Format unindented paragraphs for the program description.
 
     Arguments:
         lines: A string of text where paragraphs are separated by at least two newlines. Indented
@@ -52,6 +52,21 @@ def format_text(lines: str) -> str:
     """
     width, _ = shutil.get_terminal_size()
     return format_paragraphs(lines, width)
+
+
+def format_group_description(lines: str) -> str:
+    """
+    Format indented paragraphs for group descriptions.
+
+    Arguments:
+        lines: A string of text where paragraphs are separated by at least two newlines. Indented
+            lines will be preserved as-is.
+
+    Returns:
+        text: Paragraphs of text word-wrapped to the with of the terminal
+    """
+    width, _ = shutil.get_terminal_size()
+    return format_paragraphs(lines, width - 2)
 
 
 def format_help(lines: str) -> str:
@@ -195,7 +210,7 @@ file systems (NTFS, ext4, APFS, etc.), hard links may not be created due to diff
 modification times are recorded. Using the --compare-contents option may mitigate this, but backups
 will take much more time."""))
 
-    action_group = user_input.add_argument_group("Actions", format_text(
+    action_group = user_input.add_argument_group("Actions", description=format_group_description(
 """The default action when Vintage Backup runs is to create a new backup. If any of the following
 options are used, a different action will be performed instead."""))
 
@@ -355,7 +370,9 @@ during the comparison."""))
     add_no_option(backup_group, "verify")
     add_periodic_option(backup_group, "verify")
 
-    deletion_group = user_input.add_argument_group("Backup Deletion", description=format_help(
+    deletion_group = user_input.add_argument_group(
+        "Backup Deletion",
+        description=format_group_description(
 """Automatically delete old backups according to various criteria. Multiple deletion options can be
 used at the same time. When using these options, the most recent backup is never deleted."""))
 
@@ -418,7 +435,9 @@ unchanged file will be copied with a probability of 1/(HARD_LINK_COUNT + 1).""")
 backup. The probability can be expressed as a decimal (0.1) or as a percent (10%%). This is an
 alternate to --hard-link-count and cannot be used together with it."""))
 
-    recover_group = user_input.add_argument_group("Recovery Listing Options", format_text(
+    recover_group = user_input.add_argument_group(
+        "Recovery Listing Options",
+        description=format_group_description(
 """Choose how to search for which version of a file or folder to recover from backup."""))
 
     recover_group.add_argument("--search", action="store_true", help=format_help(
@@ -430,7 +449,9 @@ needed."""))
 """Instead of returning all backed up paths in a folder, only list files and folders that no longer
 exist in the user's folder."""))
 
-    move_group = user_input.add_argument_group("Move Backup Options", format_text(
+    move_group = user_input.add_argument_group(
+        "Move Backup Options",
+        description=format_group_description(
 """Use exactly one of these options to specify which backups to move when using --move-backup."""))
 
     only_one_move_group = move_group.add_mutually_exclusive_group()
@@ -446,7 +467,9 @@ span format to use."""))
     only_one_move_group.add_argument("--move-since", help=format_help(
 """Move all backups made on or after the specified date (YYYY-MM-DD)."""))
 
-    restore_group = user_input.add_argument_group("Restore Options", format_help(
+    restore_group = user_input.add_argument_group(
+        "Restore Options",
+        description=format_group_description(
 """Exactly one of each of the following option pairs(--last-backup/--choose-backup and
 --delete-extra/--keep-extra) is required when restoring a backup. The --destination option is
 required."""))
@@ -508,11 +531,13 @@ log file is desired, use the file name {os.devnull}."""))
 """Where to copy log lines that are warnings or errors. This file will only appear when unexpected
 events occur."""))
 
-    user_input.add_argument_group("Time Span Format", description=format_help(
+    user_input.add_argument_group("Time Span Format", description=format_group_description(
 """The format of the arguments asking for time spans is Nt, where N is a whole number and t is a
 single letter: d for days, w for weeks, m for calendar months, or y for calendar years."""))
 
-    user_input.add_argument_group("Configuration File Format", description=format_help(
+    user_input.add_argument_group(
+        "Configuration File Format",
+        description=format_group_description(
 r"""The format of the file should be one option per line with a colon separating the parameter name
 and value. The parameter names have the same names as the double-dashed command line options
 (i.e., "user-folder", not "u"). If a parameter does not take a value, like "compare-contents",
@@ -549,7 +574,7 @@ line options override the config file options.
 A final note: recursive configuration files are not supported. Using the parameter "config" inside
 a configuration file will cause the program to quit with an error."""))
 
-    user_input.add_argument_group("Filter File Format", description=format_help(
+    user_input.add_argument_group("Filter File Format", description=format_group_description(
 """Each line in the file consists of a symbol followed by a path. The symbol must be a minus (-),
 plus (+), or hash (#). Lines with minus signs specify files and folders to exclude. Lines with plus
 signs specify files and folders to include. Lines with hash signs are ignored. Prior to reading the
