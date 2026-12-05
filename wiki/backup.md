@@ -1,7 +1,8 @@
 # Backup
 
-The default action of running this program is to create a backup.
-If run repeatedly with the same source (user) and destination (backup) folders, unchanged files will be hard-linked together to save disk space.
+When no other action is specified in the command line, Vintage Backup creates a backup.
+If run repeatedly with the same source (user) and destination (backup) folders, Vintage Backup will create hard links to files on the backup media if the corresponding source files have not changed since the last backup.
+This saves disk space on the backup media since the file is not repeatedly copied.
 
 ## Required options
 
