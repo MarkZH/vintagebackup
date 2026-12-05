@@ -21,6 +21,7 @@ import lib.recovery as recover
 import lib.find_missing as missing
 import lib.restoration as restore
 import lib.verification as verify
+import lib.backup_lock as lock
 
 logger = logging.getLogger()
 logs.setup_initial_null_logger()
@@ -130,6 +131,7 @@ def main(argv: list[str], *, testing: bool) -> int:
             else delete.delete_old_backups if args.delete_only
             else preview_filter if args.preview_filter is not None
             else preview_filter if args.preview_filter_exclusions is not None
+            else lock.delete_backup_lock if args.delete_lock
             else default_action)
         action(args)
         return 0
