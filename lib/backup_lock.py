@@ -2,8 +2,10 @@
 
 import os
 from pathlib import Path
+import argparse
 
 import lib.exceptions as exc
+import lib.filesystem as fs
 
 
 class Backup_Lock:
@@ -48,7 +50,7 @@ class Backup_Lock:
 
     def __exit__(self, *_: object) -> None:
         """Release the file lock."""
-        self.lock_file_path.unlink()
+        self.release_lock()
 
     def acquire_lock(self) -> bool:
         """
@@ -62,6 +64,10 @@ class Backup_Lock:
             return True
         except FileExistsError:
             return False
+
+    def release_lock(self) -> None:
+        """Delete the lock file."""
+        self.lock_file_path.unlink()
 
     def create_lock(self) -> None:
         """Write PID and operation to the lock file."""
@@ -80,3 +86,19 @@ class Backup_Lock:
             pid = lock_file.readline().strip()
             operation = lock_file.readline().strip()
             return (pid, operation)
+
+
+def delete_backup_lock(args: argparse.Namespace) -> None:
+    """
+    Delete a stale lock leftover from an incomplete Vintage Backup run.
+
+    Raises:
+        CommandLineError: If there is no lock in the backup folder, the backup folder was not
+            specified, or the backup folder does not exist.
+    """
+    backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
+    stale_lock = Backup_Lock(backup_folder, "stale lock deletion")
+    try:
+        stale_lock.release_lock()
+    except FileNotFoundError:
+        raise exc.CommandLineError(f"There is no lock file in {backup_folder}") from None
