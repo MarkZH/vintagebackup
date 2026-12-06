@@ -3,9 +3,13 @@
 import os
 from pathlib import Path
 import argparse
+import logging
 
 import lib.exceptions as exc
 import lib.filesystem as fs
+
+
+logger = logging.getLogger()
 
 
 class Backup_Lock:
@@ -99,6 +103,7 @@ def delete_backup_lock(args: argparse.Namespace) -> None:
     backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
     stale_lock = Backup_Lock(backup_folder, "stale lock deletion")
     try:
+        logger.info("Manually removing lock from %s", backup_folder)
         stale_lock.release_lock()
     except FileNotFoundError:
         raise exc.CommandLineError(f"There is no lock file in {backup_folder}") from None
