@@ -44,6 +44,7 @@ If multiple versions of Python are installed, make sure that a recent enough ver
 - [Purge files and folders from backups](purge.md)
 - [Find files that have gone missing](find_missing_files.md)
 - [Move backups to new location](move_backups.md)
+- [Handling errors](error_handling.md)
 
 The `--help` or `-h` parameter also prints an overview of the program's command line parameters.
 See [this page](other_options.md) for more options.
