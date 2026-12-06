@@ -5851,10 +5851,9 @@ class LogTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertGreater(log_size, 0)
 
         with patch("lib.backup.datetime", Now_Mock()):
-            exit_code = main.main([
+            exit_code = main_no_log([
                 "-u", str(self.user_path),
-                "-b", str(self.backup_path)],
-                testing=True)
+                "-b", str(self.backup_path)])
         self.assertEqual(exit_code, 0)
 
         self.assertTrue(self.log_path.is_file())
