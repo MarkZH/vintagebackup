@@ -300,8 +300,8 @@ folder, it is not deleted. The backup location argument --backup-folder is requi
     only_one_action_group.add_argument("--delete-only", action="store_true", help=format_help(
 """Delete old backups according to --free-up or --delete-after without running a backup."""))
 
-    only_one_action_group.add_argument("--delete-lock", action="store_true", help=format_help(
-"""Delete a lock file left over from a previous backup run that didn't complete. The action requires
+    only_one_action_group.add_argument("--remove-lock", action="store_true", help=format_help(
+"""Remove the lock left over from a previous backup run that didn't complete. The action requires
 the --backup-folder argument."""))
 
     action_group.add_argument("--generate-config", metavar="FILE_NAME", help=format_help(

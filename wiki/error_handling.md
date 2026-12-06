@@ -16,6 +16,6 @@ Thus, there will be no other Vintage Backup process and probably no process with
 
 The solution is to run the following command:
 
-    py -3.13 --delete-lock --backup-folder "D:\Backups"
+    py -3.13 --remove-lock --backup-folder "D:\Backups"
 
 This will remove the lock from the backup folder and allow more backups to proceed.
