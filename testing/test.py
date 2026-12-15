@@ -1647,7 +1647,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 with (patch("lib.console.input", lambda _, c=choice: str(c)),
                       patch("lib.console.print", lambda _: None)):
@@ -1665,7 +1665,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 with (patch("lib.console.input", lambda _, c=choice: str(c)),
                       patch("lib.console.print", lambda _: None)):
@@ -1679,7 +1679,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory = self.user_path/"does-not-exist"
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
             recovery.choose_target_path_from_backups(args, "testing")
@@ -1695,7 +1695,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory.touch()
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
             recovery.choose_target_path_from_backups(args, "testing")
@@ -1711,7 +1711,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         default_backup(self.user_path, self.backup_path)
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertLogs(level=logging.INFO) as logs:
             found_path = recovery.choose_target_path_from_backups(args, "testing")
@@ -1817,7 +1817,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 expected_path = fs.unique_path_name(current_directory/path)
 
@@ -1838,7 +1838,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 expected_path = fs.unique_path_name(current_directory/path)
 
@@ -1855,7 +1855,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory = self.user_path/"does-not-exist"
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
             recovery.choose_recovery_target_from_backups(args)
@@ -1871,7 +1871,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory.touch()
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
             recovery.choose_recovery_target_from_backups(args)
@@ -1887,7 +1887,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         default_backup(self.user_path, self.backup_path)
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertLogs(level=logging.INFO) as logs:
             recovery.choose_recovery_target_from_backups(args)

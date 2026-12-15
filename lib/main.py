@@ -120,7 +120,7 @@ def main(argv: list[str], *, testing: bool) -> int:
             config.generate_config if args.generate_config
             else automate.generate_windows_scripts if args.generate_windows_scripts
             else recover.start_recovery_from_backup if args.recover
-            else recover.choose_recovery_target_from_backups if args.list
+            else recover.choose_recovery_target_from_backups if args.recover_list
             else missing.start_finding_missing_files if args.find_missing
             else move.start_move_backups if args.move_backup
             else verify.start_verify_backup if args.verify_only
