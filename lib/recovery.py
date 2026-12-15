@@ -286,17 +286,17 @@ def start_recovery_from_backup(args: argparse.Namespace) -> None:
     recover_path(fs.absolute_path(args.recover), backup_folder, search=args.search)
 
 
-def choose_target_path_from_backups(args: argparse.Namespace) -> Path | None:
+def choose_target_path_from_backups(args: argparse.Namespace, operation: str) -> Path | None:
     """
     Choose a path from a list of backed up files and folders from a given directory.
 
     Arguments:
         args: Parsed command line arguments.
+        operation: The operation that called this function: "recovery", "purging", etc.
 
     Returns:
         path: A path chosen by the user for recovering or purging.
     """
-    operation = "recovery" if args.list else "purging"
     backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
     search_directory = fs.absolute_path(args.list or args.purge_list)
     console.print_run_title(args, f"Listing files and directories for {operation}")
@@ -317,6 +317,6 @@ def choose_recovery_target_from_backups(args: argparse.Namespace) -> None:
         args: Parsed command line options
     """
     backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
-    chosen_recovery_path = choose_target_path_from_backups(args)
+    chosen_recovery_path = choose_target_path_from_backups(args, "recovery")
     if chosen_recovery_path:
         recover_path(chosen_recovery_path, backup_folder, search=args.search)

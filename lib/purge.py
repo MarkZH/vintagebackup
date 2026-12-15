@@ -22,7 +22,7 @@ def choose_purge_target_from_backups(args: argparse.Namespace) -> None:
         args: Parsed command line options
     """
     backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
-    chosen_purge_path = recover.choose_target_path_from_backups(args)
+    chosen_purge_path = recover.choose_target_path_from_backups(args, "purging")
     if chosen_purge_path:
         purge_path(chosen_purge_path, backup_folder)
 

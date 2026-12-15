@@ -1651,7 +1651,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 args = argparse.parse_command_line(arguments)
                 with (patch("lib.console.input", lambda _, c=choice: str(c)),
                       patch("lib.console.print", lambda _: None)):
-                    found_path = recovery.choose_target_path_from_backups(args)
+                    found_path = recovery.choose_target_path_from_backups(args, "testing")
                 self.assertEqual(current_directory/path, found_path)
 
     def test_choose_target_from_backups_finds_added_user_files(self) -> None:
@@ -1669,7 +1669,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 args = argparse.parse_command_line(arguments)
                 with (patch("lib.console.input", lambda _, c=choice: str(c)),
                       patch("lib.console.print", lambda _: None)):
-                    found_path = recovery.choose_target_path_from_backups(args)
+                    found_path = recovery.choose_target_path_from_backups(args, "testing")
                 self.assertEqual(current_directory/path, found_path)
 
     def test_choose_target_from_backups_raises_error_for_non_existant_folder(self) -> None:
@@ -1682,7 +1682,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             "--list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
-            recovery.choose_target_path_from_backups(args)
+            recovery.choose_target_path_from_backups(args, "testing")
         self.assertEqual(
             error.exception.args[0],
             f"The given search path is not a directory: {bad_directory}")
@@ -1698,7 +1698,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             "--list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
-            recovery.choose_target_path_from_backups(args)
+            recovery.choose_target_path_from_backups(args, "testing")
         self.assertEqual(
             error.exception.args[0],
             f"The given search path is not a directory: {bad_directory}")
@@ -1714,7 +1714,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             "--list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertLogs(level=logging.INFO) as logs:
-            found_path = recovery.choose_target_path_from_backups(args)
+            found_path = recovery.choose_target_path_from_backups(args, "testing")
         self.assertIsNone(found_path)
         self.assertEqual(
             logs.output[-1],
