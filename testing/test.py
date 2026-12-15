@@ -1910,6 +1910,26 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             f"INFO:root:No backups found for the folder {bad_directory}")
 
 
+class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
+    """Tests for the creation of a file's history."""
+
+    def test_multiple_backups_of_unchanged_file_result_in_one_history_file(self) -> None:
+        """Test that backups of unchanging file results in one history file with earliest date."""
+        create_user_data(self.user_path)
+        for _ in range(10):
+            default_backup(self.user_path, self.backup_path)
+
+        first_backup = util.all_backups(self.backup_path)[0]
+        target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
+        expected_history_file = self.user_path/f"{target.stem}-{first_backup.name}{target.suffix}"
+        with patch("lib.history.current_directory", lambda: self.user_path):
+            main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        self.assertEqual(matches, [expected_history_file])
+
+
 def create_large_files(base_folder: Path, file_size: int) -> None:
     """
     Create a file of a give size in every leaf subdirectory.
