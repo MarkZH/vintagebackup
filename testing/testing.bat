@@ -1,14 +1,14 @@
 @echo off
 
 echo install testing dependencies
-py -3.13 -m pip install pip
-py -3.13 -m pip install mypy ruff
+py -m pip install -U pip
+py -m pip install -r testing\requirements.txt
 
 echo ruff
-py -3.13 -m ruff check --config=testing\ruff.toml || exit /b
+py -m ruff check --config=testing\ruff.toml || exit /b
 
 echo mypy
-py -3.13 -m mypy --strict . || exit /b
+py -m mypy --strict . || exit /b
 
 echo unittest
-py -3.13 -m unittest testing\test.py || exit /b
+py -m unittest testing\test.py || exit /b
