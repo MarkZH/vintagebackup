@@ -58,7 +58,8 @@ def create_history(target_file: Path, backup_folder: Path) -> None:
 
     destination_folder = current_directory()
     for history_file in history_files:
-        version_name = f"{history_file.stem}-{history_file.parent.name}{history_file.suffix}"
+        version_date = history_file.relative_to(backup_folder).parts[1]
+        version_name = f"{history_file.stem}-{version_date}{history_file.suffix}"
         original_destination = destination_folder/version_name
         destination = fs.unique_path_name(original_destination)
         shutil.copy2(history_file, destination)
