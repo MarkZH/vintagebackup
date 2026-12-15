@@ -28,8 +28,7 @@ jobs:
       with:
         python-version: ${{ matrix.python }}
     - name: Install dependencies
-      run: |
-        pip install mypy ruff
+      run: pip install -r testing/requirements.txt
     - name: Lint with ruff
       run: python -m ruff check --config=testing/ruff.toml
     - name: Test with mypy
