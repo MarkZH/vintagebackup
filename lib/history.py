@@ -39,7 +39,7 @@ def create_history(target_file: Path, backup_folder: Path) -> None:
     for backup in util.all_backups(backup_folder):
         backup_path = backup/relative_target
         if backup_path.is_file(follow_symlinks=False):
-            history_files.append(backup)
+            history_files.append(backup_path)
 
     standard_index = 0
     while standard_index < len(history_files):
