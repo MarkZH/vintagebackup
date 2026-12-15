@@ -64,7 +64,8 @@ def create_history(target_file: Path, backup_folder: Path) -> None:
         destination = fs.unique_path_name(original_destination)
         shutil.copy2(history_file, destination)
 
-def current_directory():
+
+def current_directory() -> Path:
     """Return the current working directory."""
     return fs.absolute_path(Path())
 
