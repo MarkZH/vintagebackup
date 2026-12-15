@@ -1,5 +1,5 @@
 echo install testing dependencies
-python3 -m pip install pip
+python3 -m pip install -U pip
 python3 -m pip install -r testing/requirements.txt
 
 echo ruff
