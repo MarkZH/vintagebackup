@@ -1932,6 +1932,80 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(matches, [expected_history_file])
         self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
 
+    def test_each_change_results_in_new_history_file(self) -> None:
+        """Test that every time a file changes between backups, a new history file is created."""
+        create_user_data(self.user_path)
+        target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
+        timestamps: list[str] = []
+        for count in range(10):
+            file_changed = False
+            if count % 2 == 0:
+                target.write_text(f"Version {count}\n")
+                file_changed = True
+
+            default_backup(self.user_path, self.backup_path)
+
+            if file_changed:
+                last_backup = util.find_previous_backup(self.backup_path)
+                self.assertIsNotNone(last_backup)
+                last_backup = cast(Path, last_backup)
+                timestamps.append(last_backup.name)
+
+        expected_history_files = {
+            self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
+            for timestamp in timestamps}
+        with patch("lib.history.current_directory", lambda: self.user_path):
+            exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+        self.assertEqual(exit_code, 0)
+
+        matches = set(self.user_path.glob(f"{target.stem}*"))
+        self.assertEqual(matches, expected_history_files)
+        for history_file in expected_history_files:
+            self.assertTrue(history_file.is_file(follow_symlinks=False))
+
+    def test_each_change_results_in_new_history_file_even_when_copied(self) -> None:
+        """Test that every time a file changes between backups, a new history file is created."""
+        for invocation in Invocation:
+            self.reset_user_folder()
+            self.reset_backup_folder()
+            create_user_data(self.user_path)
+            target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
+            timestamps: list[str] = []
+            for count in range(10):
+                file_changed = False
+                if count % 2 == 0:
+                    target.write_text(f"Version {count}\n")
+                    file_changed = True
+
+                exit_code = run_backup(
+                    invocation,
+                    self.user_path,
+                    self.backup_path,
+                    filter_file=None,
+                    examine_whole_file=False,
+                    force_copy=True)
+                self.assertEqual(exit_code, 0, f"{count}")
+
+                if file_changed:
+                    last_backup = util.find_previous_backup(self.backup_path)
+                    self.assertIsNotNone(last_backup)
+                    last_backup = cast(Path, last_backup)
+                    timestamps.append(last_backup.name)
+
+            expected_history_files = {
+                self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
+                for timestamp in timestamps}
+            with patch("lib.history.current_directory", lambda: self.user_path):
+                exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+            self.assertEqual(exit_code, 0)
+
+            matches = set(self.user_path.glob(f"{target.stem}*"))
+            self.assertEqual(matches, expected_history_files)
+            for history_file in expected_history_files:
+                self.assertTrue(history_file.is_file(follow_symlinks=False))
+
     def test_always_at_least_one_history_file(self) -> None:
         """Test that a single backup creates a single history file."""
         create_user_data(self.user_path)
