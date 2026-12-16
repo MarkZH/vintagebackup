@@ -1921,13 +1921,13 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
 
         first_backup = util.all_backups(self.backup_path)[0]
         target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
-        expected_history_file = self.user_path/f"{target.stem}-{first_backup.name}{target.suffix}"
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
         with patch("lib.history.current_directory", lambda: self.user_path):
             main_no_log(["-b", str(self.backup_path), "--history", str(target)])
 
-        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
         matches = list(self.user_path.glob(f"{target.stem}*"))
         self.assertEqual(matches, [expected_history_file])
+        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
 
 
 def create_large_files(base_folder: Path, file_size: int) -> None:
