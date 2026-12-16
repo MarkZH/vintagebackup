@@ -1929,6 +1929,43 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(matches, [expected_history_file])
         self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
 
+    def test_recovery_search_backups_with_only_files_lists_only_files(self) -> None:
+        """Test that recovery.search_backups(only_files=True) function returns only files."""
+        create_user_data(self.user_path)
+        self.assertTrue((self.user_path/"sub_directory_1").is_dir())
+        (self.user_path/"file_1.txt").touch()
+        (self.user_path/"file_2.txt").touch()
+        (self.user_path/"file_3.txt").touch()
+        file_names = set(
+            filter(
+                Path.is_file,
+                [self.user_path/p for p in os.listdir(self.user_path)]))
+        self.assertEqual(len(file_names), 4)
+        default_backup(self.user_path, self.backup_path)
+        found_files: set[Path] = set()
+        had_index_error = False
+        for choice in range(len(file_names) + 1):
+            with patch("lib.recovery.console.choose_from_menu", lambda *_: choice):
+                try:
+                    chosen_file = recovery.search_backups(
+                        self.user_path,
+                        self.backup_path,
+                        missing_only=False,
+                        operation="testing",
+                        only_files=True)
+                except IndexError:
+                    had_index_error = True
+                    self.assertEqual(choice, len(file_names))
+                    break
+
+                self.assertTrue(chosen_file)
+                chosen_file = cast(Path, chosen_file)
+                self.assertTrue(chosen_file.is_file(follow_symlinks=False))
+                found_files.add(chosen_file)
+
+        self.assertEqual(file_names, found_files)
+        self.assertTrue(had_index_error)
+
 
 def create_large_files(base_folder: Path, file_size: int) -> None:
     """

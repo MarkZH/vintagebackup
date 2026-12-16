@@ -66,7 +66,7 @@ def search_backups(
         return None
 
     if only_files:
-        all_paths.difference_update((p, c) for p, c in all_paths if c == "File")
+        all_paths = set((p, c) for p, c in all_paths if c == "File")
 
     menu_list = sorted(all_paths)
     menu_choices = [f"{name} ({path_type})" for (name, path_type) in menu_list]
