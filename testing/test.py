@@ -1923,7 +1923,9 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
         expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
         with patch("lib.history.current_directory", lambda: self.user_path):
-            main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+            exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+        self.assertEqual(exit_code, 0)
 
         matches = list(self.user_path.glob(f"{target.stem}*"))
         self.assertEqual(matches, [expected_history_file])
