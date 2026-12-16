@@ -1944,7 +1944,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         found_files: set[Path] = set()
         had_index_error = False
         for choice in range(len(file_names) + 1):
-            with patch("lib.recovery.console.choose_from_menu", lambda *_: choice):
+            with patch("lib.recovery.console.choose_from_menu", lambda *_, choice=choice: choice):
                 try:
                     chosen_file = recovery.search_backups(
                         self.user_path,
