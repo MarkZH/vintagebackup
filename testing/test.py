@@ -1938,10 +1938,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         (self.user_path/"file_1.txt").touch()
         (self.user_path/"file_2.txt").touch()
         (self.user_path/"file_3.txt").touch()
-        file_names = set(
-            filter(
-                Path.is_file,
-                [self.user_path/p for p in os.listdir(self.user_path)]))
+        file_names = set(filter(Path.is_file, self.user_path.iterdir()))
         self.assertEqual(len(file_names), 4)
         default_backup(self.user_path, self.backup_path)
         found_files: set[Path] = set()
