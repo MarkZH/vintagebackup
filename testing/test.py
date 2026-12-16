@@ -1932,6 +1932,20 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(matches, [expected_history_file])
         self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
 
+    def test_always_at_least_one_history_file(self) -> None:
+        """Test that a single backup creates a single history file."""
+        create_user_data(self.user_path)
+        default_backup(self.user_path, self.backup_path)
+        first_backup, = util.all_backups(self.backup_path)
+        target = self.user_path/"sub_directory_0"/"sub_sub_directory_2"/"file_1.txt"
+        with patch("lib.history.current_directory", lambda: self.user_path):
+            history.create_history(target, self.backup_path)
+
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
+        self.assertEqual(matches, [expected_history_file])
+        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
+
     def test_backups_with_identical_non_hardlinked_copies_create_one_file_history(self) -> None:
         """Test that identical files that aren't hardlinked don't produce extra history files."""
         create_user_data(self.user_path)
