@@ -45,6 +45,7 @@ import lib.backup_lock as lock
 from lib import console
 import lib.exceptions as exc
 from lib import find_missing
+from lib import history
 
 
 def load_tests(loader, tests, ignore):  # type: ignore[no-untyped-def] # ruff:ignore[unannotated-parameter, missing-return-annotation-for-public-function, unused-function-parameter]
@@ -1928,6 +1929,29 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(exit_code, 0)
 
         matches = list(self.user_path.glob(f"{target.stem}*"))
+        self.assertEqual(matches, [expected_history_file])
+        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
+
+    def test_backups_with_identical_non_hardlinked_copies_create_one_file_history(self) -> None:
+        """Test that identical files that aren't hardlinked don't produce extra history files."""
+        create_user_data(self.user_path)
+        for _ in range(10):
+            exit_code = run_backup(
+                Invocation.function,
+                self.user_path,
+                self.backup_path,
+                filter_file=None,
+                examine_whole_file=False,
+                force_copy=True)
+            self.assertEqual(exit_code, 0)
+
+        first_backup = util.all_backups(self.backup_path)[0]
+        target = self.user_path/"sub_directory_0"/"sub_sub_directory_2"/"file_1.txt"
+        with patch("lib.history.current_directory", lambda: self.user_path):
+            history.create_history(target, self.backup_path)
+
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
         self.assertEqual(matches, [expected_history_file])
         self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
 
