@@ -2141,6 +2141,20 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
             for history_file in expected_history_files:
                 self.assertTrue(history_file.is_file(follow_symlinks=False))
 
+    def test_error_raised_when_file_is_outside_user_directory(self) -> None:
+        """Test that CommandLineError is raised when creating a history of a non-backed-up file."""
+        create_user_data(self.user_path)
+        target = self.user_path.parent/"outside_file.txt"
+        default_backup(self.user_path, self.backup_path)
+
+        with self.assertRaises(exc.CommandLineError) as error:
+            history.create_history(target, self.backup_path)
+
+        error_message = (
+            f"{target} is not in the folder {self.user_path} "
+            f"that is backed up to {self.backup_path}")
+        self.assertEqual(error.exception.args, (error_message,))
+
     def test_error_raised_when_source_of_backup_is_not_found(self) -> None:
         """Test that CommandLineError is raised when the source of backups is not found."""
         create_user_data(self.user_path)
