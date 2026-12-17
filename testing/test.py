@@ -2141,6 +2141,21 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
             for history_file in expected_history_files:
                 self.assertTrue(history_file.is_file(follow_symlinks=False))
 
+    def test_error_raised_when_source_of_backup_is_not_found(self) -> None:
+        """Test that CommandLineError is raised when the source of backups is not found."""
+        create_user_data(self.user_path)
+        target = self.user_path/"root_file.txt"
+        self.assertTrue(target.is_file(follow_symlinks=False))
+
+        default_backup(self.user_path, self.backup_path)
+        info_file_name = backup_info.get_backup_info_file(self.backup_path)
+        info_file_name.unlink()
+
+        with self.assertRaises(exc.CommandLineError) as error:
+            history.create_history(target, self.backup_path)
+
+        self.assertEqual(error.exception.args, (f"Could not find user folder for {self.backup_path}",))
+
 
 def create_large_files(base_folder: Path, file_size: int) -> None:
     """
