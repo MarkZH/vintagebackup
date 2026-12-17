@@ -2077,6 +2077,24 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(file_names, found_files)
         self.assertTrue(had_index_error)
 
+    def test_history_files_do_not_overwrite_files_in_current_directory(self) -> None:
+        """Test that history files are named so they do not clobber existing files."""
+        create_user_data(self.user_path)
+        default_backup(self.user_path, self.backup_path)
+        first_backup, = util.all_backups(self.backup_path)
+        target = self.user_path/"sub_directory_2"/"sub_sub_directory_1"/"file_0.txt"
+        for _ in range(2):
+            with patch("lib.history.current_directory", lambda: self.user_path):
+                history.create_history(target, self.backup_path)
+
+        matches = set(self.user_path.glob(f"{target.stem}*"))
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
+        expected_history_copy = expected_history_file.with_suffix(f".1{target.suffix}")
+        expected = {expected_history_file, expected_history_copy}
+        self.assertEqual(matches, expected)
+        for path in expected:
+            self.assertTrue(path.is_file(follow_symlinks=False))
+
 
 def create_large_files(base_folder: Path, file_size: int) -> None:
     """
