@@ -1914,6 +1914,21 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
 class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
     """Tests for the creation of a file's history."""
 
+    def test_no_history_for_non_backed_up_file(self) -> None:
+        """Test that no history is created for file that is not backed up."""
+        create_user_data(self.user_path)
+        for _ in range(10):
+            default_backup(self.user_path, self.backup_path)
+
+        target = self.user_path/"non-existent.txt"
+        with patch("lib.history.current_directory", lambda: self.user_path):
+            exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+        self.assertEqual(exit_code, 0)
+
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        self.assertEqual(len(matches), 0)
+
     def test_multiple_backups_of_unchanged_file_result_in_one_history_file(self) -> None:
         """Test that backups of unchanging file results in one history file with earliest date."""
         create_user_data(self.user_path)
