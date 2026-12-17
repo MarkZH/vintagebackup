@@ -67,7 +67,7 @@ def create_history(target_file: Path, backup_folder: Path) -> None:
 
 def current_directory() -> Path:
     """Return the current working directory."""
-    return fs.absolute_path(Path())
+    return Path.cwd()
 
 
 def start_history_creation(args: argparse.Namespace) -> None:

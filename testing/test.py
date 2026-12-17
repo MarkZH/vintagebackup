@@ -2186,6 +2186,10 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         error_message = f"Could not find user folder for {self.backup_path}"
         self.assertEqual(error.exception.args, (error_message,))
 
+    def test_current_directory_returns_current_directory(self) -> None:
+        """Test that history.current_directory() returns the current directory when not patched."""
+        self.assertEqual(history.current_directory(), Path.cwd())
+
 
 def create_large_files(base_folder: Path, file_size: int) -> None:
     """
