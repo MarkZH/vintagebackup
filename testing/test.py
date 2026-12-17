@@ -2154,7 +2154,8 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         with self.assertRaises(exc.CommandLineError) as error:
             history.create_history(target, self.backup_path)
 
-        self.assertEqual(error.exception.args, (f"Could not find user folder for {self.backup_path}",))
+        error_message = f"Could not find user folder for {self.backup_path}"
+        self.assertEqual(error.exception.args, (error_message,))
 
 
 def create_large_files(base_folder: Path, file_size: int) -> None:
