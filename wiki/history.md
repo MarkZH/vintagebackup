@@ -3,7 +3,7 @@
 Since a file will be backed up every time it changes, a complete history of a file going back to the earliest backup can be created.
 The options `--history` and `--history-list` can be used to put all historical versions of a file in one place.
 
-### `--history`, `-r`
+### `--history`
 
 The parameter to this option is the name of a file for which a history will be created.
 The copied files constituting the history will be placed in the current directory.
