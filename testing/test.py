@@ -2095,6 +2095,52 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         for path in expected:
             self.assertTrue(path.is_file(follow_symlinks=False))
 
+    def test_history_file_target_can_be_chosen_from_menu(self) -> None:
+        """Test that the target of history creation can be chosen from a menu."""
+        for invocation in Invocation:
+            self.reset_user_folder()
+            self.reset_backup_folder()
+            create_user_data(self.user_path)
+            target = self.user_path/"sub_directory_2"/"sub_sub_directory_0"/"file_0.txt"
+            timestamps: list[str] = []
+            for count in range(10):
+                file_changed = False
+                if count % 2 == 0:
+                    target.write_text(f"Version {count}\n")
+                    file_changed = True
+
+                exit_code = run_backup(
+                    invocation,
+                    self.user_path,
+                    self.backup_path,
+                    filter_file=None,
+                    examine_whole_file=False,
+                    force_copy=True)
+                self.assertEqual(exit_code, 0, f"{count}")
+
+                if file_changed:
+                    last_backup = util.find_previous_backup(self.backup_path)
+                    self.assertIsNotNone(last_backup)
+                    last_backup = cast(Path, last_backup)
+                    timestamps.append(last_backup.name)
+
+            expected_history_files = {
+                self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
+                for timestamp in timestamps}
+            with (patch("lib.history.current_directory", lambda: self.user_path),
+                  patch("lib.console.input", lambda _: 1),
+                  patch("lib.console.print", lambda _: None)):
+                exit_code = main_no_log([
+                    "-b", str(self.backup_path),
+                    "--history-list", str(target.parent)])
+
+            self.assertEqual(exit_code, 0)
+
+            matches = set(self.user_path.glob(f"{target.stem}*"))
+            self.assertEqual(matches, expected_history_files)
+            for history_file in expected_history_files:
+                self.assertTrue(history_file.is_file(follow_symlinks=False))
+
 
 def create_large_files(base_folder: Path, file_size: int) -> None:
     """

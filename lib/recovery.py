@@ -308,7 +308,7 @@ def choose_target_path_from_backups(
         path: A path chosen by the user for recovering or purging.
     """
     backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
-    search_directory = fs.absolute_path(args.recover_list or args.purge_list)
+    search_directory = fs.absolute_path(args.recover_list or args.purge_list or args.history_list)
     console.print_run_title(args, f"Listing files and directories for {operation}")
     logger.info("")
     logger.info("Searching for everything backed up from %s ...", search_directory)
