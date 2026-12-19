@@ -45,6 +45,7 @@ import lib.backup_lock as lock
 from lib import console
 import lib.exceptions as exc
 from lib import find_missing
+from lib import history
 
 
 def load_tests(loader, tests, ignore):  # type: ignore[no-untyped-def] # ruff:ignore[unannotated-parameter, missing-return-annotation-for-public-function, unused-function-parameter]
@@ -1525,7 +1526,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 folder_path,
                 self.backup_path,
                 missing_only=False,
-                operation="recovery")
+                operation="recovery",
+                only_files=False)
         self.assertIsNotNone(chosen_file)
         chosen_file = cast(Path, chosen_file)
         self.assertEqual(chosen_file, folder_path/"file_1.txt")
@@ -1543,7 +1545,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 self.user_path,
                 self.backup_path,
                 missing_only=True,
-                operation="Recovery")
+                operation="Recovery",
+                only_files=False)
         self.assertIsNone(result)
         self.assertEqual(
             logs.output[-1],
@@ -1569,7 +1572,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 folder_path,
                 self.backup_path,
                 missing_only=True,
-                operation="recovery")
+                operation="recovery",
+                only_files=False)
 
         self.assertIsNotNone(chosen_file)
         chosen_file = cast(Path, chosen_file)
@@ -1647,11 +1651,14 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 with (patch("lib.console.input", lambda _, c=choice: str(c)),
                       patch("lib.console.print", lambda _: None)):
-                    found_path = recovery.choose_target_path_from_backups(args)
+                    found_path = recovery.choose_target_path_from_backups(
+                        args,
+                        "testing",
+                        only_files=False)
                 self.assertEqual(current_directory/path, found_path)
 
     def test_choose_target_from_backups_finds_added_user_files(self) -> None:
@@ -1665,11 +1672,14 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 with (patch("lib.console.input", lambda _, c=choice: str(c)),
                       patch("lib.console.print", lambda _: None)):
-                    found_path = recovery.choose_target_path_from_backups(args)
+                    found_path = recovery.choose_target_path_from_backups(
+                        args,
+                        "testing",
+                        only_files=False)
                 self.assertEqual(current_directory/path, found_path)
 
     def test_choose_target_from_backups_raises_error_for_non_existant_folder(self) -> None:
@@ -1679,10 +1689,10 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory = self.user_path/"does-not-exist"
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
-            recovery.choose_target_path_from_backups(args)
+            recovery.choose_target_path_from_backups(args, "testing", only_files=False)
         self.assertEqual(
             error.exception.args[0],
             f"The given search path is not a directory: {bad_directory}")
@@ -1695,10 +1705,10 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory.touch()
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
-            recovery.choose_target_path_from_backups(args)
+            recovery.choose_target_path_from_backups(args, "testing", only_files=False)
         self.assertEqual(
             error.exception.args[0],
             f"The given search path is not a directory: {bad_directory}")
@@ -1711,10 +1721,10 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         default_backup(self.user_path, self.backup_path)
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertLogs(level=logging.INFO) as logs:
-            found_path = recovery.choose_target_path_from_backups(args)
+            found_path = recovery.choose_target_path_from_backups(args, "testing", only_files=False)
         self.assertIsNone(found_path)
         self.assertEqual(
             logs.output[-1],
@@ -1736,7 +1746,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                         current_directory,
                         self.backup_path,
                         missing_only=False,
-                        operation="")
+                        operation="",
+                        only_files=False)
                 self.assertEqual(current_directory/path, found_path)
 
     def test_search_backups_finds_added_user_files(self) -> None:
@@ -1757,7 +1768,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                         current_directory,
                         self.backup_path,
                         missing_only=False,
-                        operation="")
+                        operation="",
+                        only_files=False)
                 self.assertEqual(current_directory/path, found_path)
 
     def test_search_backups_raises_error_for_non_existant_folder(self) -> None:
@@ -1770,7 +1782,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 bad_directory,
                 self.backup_path,
                 missing_only=False,
-                operation="")
+                operation="",
+                only_files=False)
         self.assertEqual(
             error.exception.args[0],
             f"The given search path is not a directory: {bad_directory}")
@@ -1786,7 +1799,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 bad_directory,
                 self.backup_path,
                 missing_only=False,
-                operation="")
+                operation="",
+                only_files=False)
         self.assertEqual(
             error.exception.args[0],
             f"The given search path is not a directory: {bad_directory}")
@@ -1802,7 +1816,8 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
                 bad_directory,
                 self.backup_path,
                 missing_only=False,
-                operation="")
+                operation="",
+                only_files=False)
         self.assertIsNone(found_path)
         self.assertEqual(
             logs.output[-1],
@@ -1817,7 +1832,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 expected_path = fs.unique_path_name(current_directory/path)
 
@@ -1838,7 +1853,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
             for choice, path in enumerate(all_paths, 1):
                 arguments = [
                     "--backup-folder", str(self.backup_path),
-                    "--list", str(current_directory)]
+                    "--recover-list", str(current_directory)]
                 args = argparse.parse_command_line(arguments)
                 expected_path = fs.unique_path_name(current_directory/path)
 
@@ -1855,7 +1870,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory = self.user_path/"does-not-exist"
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
             recovery.choose_recovery_target_from_backups(args)
@@ -1871,7 +1886,7 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         bad_directory.touch()
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertRaises(exc.CommandLineError) as error:
             recovery.choose_recovery_target_from_backups(args)
@@ -1887,13 +1902,286 @@ class RecoveryTests(TestCaseWithTemporaryFilesAndFolders):
         default_backup(self.user_path, self.backup_path)
         arguments = [
             "--backup-folder", str(self.backup_path),
-            "--list", str(bad_directory)]
+            "--recover-list", str(bad_directory)]
         args = argparse.parse_command_line(arguments)
         with self.assertLogs(level=logging.INFO) as logs:
             recovery.choose_recovery_target_from_backups(args)
         self.assertEqual(
             logs.output[-1],
             f"INFO:root:No backups found for the folder {bad_directory}")
+
+
+class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
+    """Tests for the creation of a file's history."""
+
+    def test_no_history_for_non_backed_up_file(self) -> None:
+        """Test that no history is created for file that is not backed up."""
+        create_user_data(self.user_path)
+        for _ in range(10):
+            default_backup(self.user_path, self.backup_path)
+
+        target = self.user_path/"non-existent.txt"
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
+            exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+        self.assertEqual(exit_code, 0)
+
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        self.assertEqual(len(matches), 0)
+
+    def test_multiple_backups_of_unchanged_file_result_in_one_history_file(self) -> None:
+        """Test that backups of unchanging file results in one history file with earliest date."""
+        create_user_data(self.user_path)
+        for _ in range(10):
+            default_backup(self.user_path, self.backup_path)
+
+        first_backup = util.all_backups(self.backup_path)[0]
+        target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
+            exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+        self.assertEqual(exit_code, 0)
+
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        self.assertEqual(matches, [expected_history_file])
+        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
+
+    def test_each_change_results_in_new_history_file(self) -> None:
+        """Test that every time a file changes between backups, a new history file is created."""
+        create_user_data(self.user_path)
+        target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
+        timestamps: list[str] = []
+        for count in range(10):
+            file_changed = count % 2 == 0
+            if file_changed:
+                target.write_text(f"Version {count}\n")
+
+            default_backup(self.user_path, self.backup_path)
+
+            if file_changed:
+                last_backup = util.find_previous_backup(self.backup_path)
+                self.assertIsNotNone(last_backup)
+                last_backup = cast(Path, last_backup)
+                timestamps.append(last_backup.name)
+
+        expected_history_files = {
+            self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
+            for timestamp in timestamps}
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
+            exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+        self.assertEqual(exit_code, 0)
+
+        matches = set(self.user_path.glob(f"{target.stem}*"))
+        self.assertEqual(matches, expected_history_files)
+        for history_file in expected_history_files:
+            self.assertTrue(history_file.is_file(follow_symlinks=False))
+
+    def test_each_change_results_in_new_history_file_even_when_copied(self) -> None:
+        """Test that every time a file changes between backups, a new history file is created."""
+        for invocation in Invocation:
+            self.reset_user_folder()
+            self.reset_backup_folder()
+            create_user_data(self.user_path)
+            target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
+            timestamps: list[str] = []
+            for count in range(10):
+                file_changed = count % 2 == 0
+                if file_changed:
+                    target.write_text(f"Version {count}\n")
+
+                exit_code = run_backup(
+                    invocation,
+                    self.user_path,
+                    self.backup_path,
+                    filter_file=None,
+                    examine_whole_file=False,
+                    force_copy=True)
+                self.assertEqual(exit_code, 0, f"{count}")
+
+                if file_changed:
+                    last_backup = util.find_previous_backup(self.backup_path)
+                    self.assertIsNotNone(last_backup)
+                    last_backup = cast(Path, last_backup)
+                    timestamps.append(last_backup.name)
+
+            expected_history_files = {
+                self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
+                for timestamp in timestamps}
+            with patch("lib.history.Path.cwd", lambda: self.user_path):
+                exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
+
+            self.assertEqual(exit_code, 0)
+
+            matches = set(self.user_path.glob(f"{target.stem}*"))
+            self.assertEqual(matches, expected_history_files)
+            for history_file in expected_history_files:
+                self.assertTrue(history_file.is_file(follow_symlinks=False))
+
+    def test_always_at_least_one_history_file(self) -> None:
+        """Test that a single backup creates a single history file."""
+        create_user_data(self.user_path)
+        default_backup(self.user_path, self.backup_path)
+        first_backup, = util.all_backups(self.backup_path)
+        target = self.user_path/"sub_directory_0"/"sub_sub_directory_2"/"file_1.txt"
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
+            history.create_history(target, self.backup_path)
+
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
+        self.assertEqual(matches, [expected_history_file])
+        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
+
+    def test_backups_with_identical_non_hardlinked_copies_create_one_file_history(self) -> None:
+        """Test that identical files that aren't hardlinked don't produce extra history files."""
+        create_user_data(self.user_path)
+        for _ in range(10):
+            exit_code = run_backup(
+                Invocation.function,
+                self.user_path,
+                self.backup_path,
+                filter_file=None,
+                examine_whole_file=False,
+                force_copy=True)
+            self.assertEqual(exit_code, 0)
+
+        first_backup = util.all_backups(self.backup_path)[0]
+        target = self.user_path/"sub_directory_0"/"sub_sub_directory_2"/"file_1.txt"
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
+            history.create_history(target, self.backup_path)
+
+        matches = list(self.user_path.glob(f"{target.stem}*"))
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
+        self.assertEqual(matches, [expected_history_file])
+        self.assertTrue(expected_history_file.is_file(follow_symlinks=False))
+
+    def test_recovery_search_backups_with_only_files_lists_only_files(self) -> None:
+        """Test that recovery.search_backups(only_files=True) function returns only files."""
+        create_user_data(self.user_path)
+        self.assertTrue((self.user_path/"sub_directory_1").is_dir())
+        (self.user_path/"file_1.txt").touch()
+        (self.user_path/"file_2.txt").touch()
+        (self.user_path/"file_3.txt").touch()
+        file_names = set(filter(Path.is_file, self.user_path.iterdir()))
+        self.assertEqual(len(file_names), 4)
+        default_backup(self.user_path, self.backup_path)
+        found_files: set[Path] = set()
+        had_index_error = False
+        for choice in range(len(file_names) + 1):
+            with patch("lib.recovery.console.choose_from_menu", lambda *_, choice=choice: choice):
+                try:
+                    chosen_file = recovery.search_backups(
+                        self.user_path,
+                        self.backup_path,
+                        missing_only=False,
+                        operation="testing",
+                        only_files=True)
+                except IndexError:
+                    had_index_error = True
+                    self.assertEqual(choice, len(file_names))
+                    break
+
+                self.assertTrue(chosen_file)
+                chosen_file = cast(Path, chosen_file)
+                self.assertTrue(chosen_file.is_file(follow_symlinks=False))
+                found_files.add(chosen_file)
+
+        self.assertEqual(file_names, found_files)
+        self.assertTrue(had_index_error)
+
+    def test_history_files_do_not_overwrite_files_in_current_directory(self) -> None:
+        """Test that history files are named so they do not clobber existing files."""
+        create_user_data(self.user_path)
+        default_backup(self.user_path, self.backup_path)
+        first_backup, = util.all_backups(self.backup_path)
+        target = self.user_path/"sub_directory_2"/"sub_sub_directory_1"/"file_0.txt"
+        for _ in range(2):
+            with patch("lib.history.Path.cwd", lambda: self.user_path):
+                history.create_history(target, self.backup_path)
+
+        matches = set(self.user_path.glob(f"{target.stem}*"))
+        expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
+        expected_history_copy = expected_history_file.with_suffix(f".1{target.suffix}")
+        expected = {expected_history_file, expected_history_copy}
+        self.assertEqual(matches, expected)
+        for path in expected:
+            self.assertTrue(path.is_file(follow_symlinks=False))
+
+    def test_history_file_target_can_be_chosen_from_menu(self) -> None:
+        """Test that the target of history creation can be chosen from a menu."""
+        for invocation in Invocation:
+            self.reset_user_folder()
+            self.reset_backup_folder()
+            create_user_data(self.user_path)
+            target = self.user_path/"sub_directory_2"/"sub_sub_directory_0"/"file_0.txt"
+            timestamps: list[str] = []
+            for count in range(10):
+                file_changed = count % 2 == 0
+                if file_changed:
+                    target.write_text(f"Version {count}\n")
+
+                exit_code = run_backup(
+                    invocation,
+                    self.user_path,
+                    self.backup_path,
+                    filter_file=None,
+                    examine_whole_file=False,
+                    force_copy=True)
+                self.assertEqual(exit_code, 0, f"{count}")
+
+                if file_changed:
+                    last_backup = util.find_previous_backup(self.backup_path)
+                    self.assertIsNotNone(last_backup)
+                    last_backup = cast(Path, last_backup)
+                    timestamps.append(last_backup.name)
+
+            expected_history_files = {
+                self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
+                for timestamp in timestamps}
+            with (patch("lib.history.Path.cwd", lambda: self.user_path),
+                  patch("lib.console.input", lambda _: 1),
+                  patch("lib.console.print", lambda _: None)):
+                exit_code = main_no_log([
+                    "-b", str(self.backup_path),
+                    "--history-list", str(target.parent)])
+
+            self.assertEqual(exit_code, 0)
+
+            matches = set(self.user_path.glob(f"{target.stem}*"))
+            self.assertEqual(matches, expected_history_files)
+            for history_file in expected_history_files:
+                self.assertTrue(history_file.is_file(follow_symlinks=False))
+
+    def test_error_raised_when_file_is_outside_user_directory(self) -> None:
+        """Test that CommandLineError is raised when creating a history of a non-backed-up file."""
+        create_user_data(self.user_path)
+        target = self.user_path.parent/"outside_file.txt"
+        default_backup(self.user_path, self.backup_path)
+
+        with self.assertRaises(exc.CommandLineError) as error:
+            history.create_history(target, self.backup_path)
+
+        error_message = (
+            f"{target} is not in the folder {self.user_path} "
+            f"that is backed up to {self.backup_path}")
+        self.assertEqual(error.exception.args, (error_message,))
+
+    def test_error_raised_when_source_of_backup_is_not_found(self) -> None:
+        """Test that CommandLineError is raised when the source of backups is not found."""
+        create_user_data(self.user_path)
+        target = self.user_path/"root_file.txt"
+        self.assertTrue(target.is_file(follow_symlinks=False))
+
+        default_backup(self.user_path, self.backup_path)
+        info_file_name = backup_info.get_backup_info_file(self.backup_path)
+        info_file_name.unlink()
+
+        with self.assertRaises(exc.CommandLineError) as error:
+            history.create_history(target, self.backup_path)
+
+        error_message = f"Could not find user folder for {self.backup_path}"
+        self.assertEqual(error.exception.args, (error_message,))
 
 
 def create_large_files(base_folder: Path, file_size: int) -> None:

@@ -18,7 +18,7 @@ This command performs the `<action>` according to the `<action options>`:
 
 The possible values for `<action>` are:
 - `-r` or `--recover` for recovering files from backup
-- `--list` for listing files in a directory that can be recovered
+- `--recover-list` for listing files in a directory that can be recovered
 - `--find-missing` for finding files that are backed up but no longer appear among a user's files
 - `--move-backup` for moving backups to another location
 - `--verify-only` to verify the most recent backup by comparing backed up files with the user's files without first creating a new backup
