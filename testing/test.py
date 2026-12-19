@@ -1953,10 +1953,9 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
         timestamps: list[str] = []
         for count in range(10):
-            file_changed = False
-            if count % 2 == 0:
+            file_changed = count % 2 == 0
+            if file_changed:
                 target.write_text(f"Version {count}\n")
-                file_changed = True
 
             default_backup(self.user_path, self.backup_path)
 
@@ -1988,10 +1987,9 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
             target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
             timestamps: list[str] = []
             for count in range(10):
-                file_changed = False
-                if count % 2 == 0:
+                file_changed = count % 2 == 0
+                if file_changed:
                     target.write_text(f"Version {count}\n")
-                    file_changed = True
 
                 exit_code = run_backup(
                     invocation,
@@ -2119,10 +2117,9 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
             target = self.user_path/"sub_directory_2"/"sub_sub_directory_0"/"file_0.txt"
             timestamps: list[str] = []
             for count in range(10):
-                file_changed = False
-                if count % 2 == 0:
+                file_changed = count % 2 == 0
+                if file_changed:
                     target.write_text(f"Version {count}\n")
-                    file_changed = True
 
                 exit_code = run_backup(
                     invocation,
