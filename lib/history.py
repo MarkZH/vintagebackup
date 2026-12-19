@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import filecmp
 import shutil
+import itertools
 
 import lib.recovery as recover
 import lib.filesystem as fs
@@ -35,26 +36,18 @@ def create_history(target_file: Path, backup_folder: Path) -> None:
             f"{target_file} is not in the folder {user_folder} that is backed up to "
             f"{backup_folder}") from None
 
-    history_files: list[Path] = []
+    backup_files: list[Path] = []
     for backup in util.all_backups(backup_folder):
         backup_path = backup/relative_target
         if backup_path.is_file(follow_symlinks=False):
-            history_files.append(backup_path)
+            backup_files.append(backup_path)
 
-    standard_index = 0
-    while standard_index < len(history_files):
-        check_index = standard_index + 1
-        if check_index >= len(history_files):
-            break
-
-        standard = history_files[standard_index]
-        check = history_files[check_index]
-
-        are_hardlinked = standard.stat().st_ino == check.stat().st_ino
-        if are_hardlinked or filecmp.cmp(standard, check, shallow=False):
-            history_files.pop(check_index)
-        else:
-            standard_index += 1
+    history_files = [backup_files[0]] if backup_files else []
+    for backup_file in itertools.islice(backup_files, 1, None):
+        standard = history_files[-1]
+        are_hardlinked = standard.stat().st_ino == backup_file.stat().st_ino
+        if not are_hardlinked and not filecmp.cmp(standard, backup_file, shallow=False):
+            history_files.append(backup_file)
 
     destination_folder = Path.cwd()
     for history_file in history_files:
