@@ -1921,7 +1921,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
             default_backup(self.user_path, self.backup_path)
 
         target = self.user_path/"non-existent.txt"
-        with patch("lib.history.current_directory", lambda: self.user_path):
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
             exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
 
         self.assertEqual(exit_code, 0)
@@ -1938,7 +1938,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         first_backup = util.all_backups(self.backup_path)[0]
         target = self.user_path/"sub_directory_1"/"sub_root_file.txt"
         expected_history_file = self.user_path/f"{target.stem} ({first_backup.name}){target.suffix}"
-        with patch("lib.history.current_directory", lambda: self.user_path):
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
             exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
 
         self.assertEqual(exit_code, 0)
@@ -1969,7 +1969,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         expected_history_files = {
             self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
             for timestamp in timestamps}
-        with patch("lib.history.current_directory", lambda: self.user_path):
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
             exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
 
         self.assertEqual(exit_code, 0)
@@ -2011,7 +2011,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
             expected_history_files = {
                 self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
                 for timestamp in timestamps}
-            with patch("lib.history.current_directory", lambda: self.user_path):
+            with patch("lib.history.Path.cwd", lambda: self.user_path):
                 exit_code = main_no_log(["-b", str(self.backup_path), "--history", str(target)])
 
             self.assertEqual(exit_code, 0)
@@ -2027,7 +2027,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         default_backup(self.user_path, self.backup_path)
         first_backup, = util.all_backups(self.backup_path)
         target = self.user_path/"sub_directory_0"/"sub_sub_directory_2"/"file_1.txt"
-        with patch("lib.history.current_directory", lambda: self.user_path):
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
             history.create_history(target, self.backup_path)
 
         matches = list(self.user_path.glob(f"{target.stem}*"))
@@ -2050,7 +2050,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
 
         first_backup = util.all_backups(self.backup_path)[0]
         target = self.user_path/"sub_directory_0"/"sub_sub_directory_2"/"file_1.txt"
-        with patch("lib.history.current_directory", lambda: self.user_path):
+        with patch("lib.history.Path.cwd", lambda: self.user_path):
             history.create_history(target, self.backup_path)
 
         matches = list(self.user_path.glob(f"{target.stem}*"))
@@ -2099,7 +2099,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
         first_backup, = util.all_backups(self.backup_path)
         target = self.user_path/"sub_directory_2"/"sub_sub_directory_1"/"file_0.txt"
         for _ in range(2):
-            with patch("lib.history.current_directory", lambda: self.user_path):
+            with patch("lib.history.Path.cwd", lambda: self.user_path):
                 history.create_history(target, self.backup_path)
 
         matches = set(self.user_path.glob(f"{target.stem}*"))
@@ -2142,7 +2142,7 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
             expected_history_files = {
                 self.user_path/f"{target.stem} ({timestamp}){target.suffix}"
                 for timestamp in timestamps}
-            with (patch("lib.history.current_directory", lambda: self.user_path),
+            with (patch("lib.history.Path.cwd", lambda: self.user_path),
                   patch("lib.console.input", lambda _: 1),
                   patch("lib.console.print", lambda _: None)):
                 exit_code = main_no_log([
@@ -2185,10 +2185,6 @@ class HistoryTests(TestCaseWithTemporaryFilesAndFolders):
 
         error_message = f"Could not find user folder for {self.backup_path}"
         self.assertEqual(error.exception.args, (error_message,))
-
-    def test_current_directory_returns_current_directory(self) -> None:
-        """Test that history.current_directory() returns the current directory when not patched."""
-        self.assertEqual(history.current_directory(), Path.cwd())
 
 
 def create_large_files(base_folder: Path, file_size: int) -> None:

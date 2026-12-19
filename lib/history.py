@@ -56,18 +56,13 @@ def create_history(target_file: Path, backup_folder: Path) -> None:
         else:
             standard_index += 1
 
-    destination_folder = current_directory()
+    destination_folder = Path.cwd()
     for history_file in history_files:
         version_date = history_file.relative_to(backup_folder).parts[1]
         version_name = f"{history_file.stem} ({version_date}){history_file.suffix}"
         original_destination = destination_folder/version_name
         destination = fs.unique_path_name(original_destination)
         shutil.copy2(history_file, destination)
-
-
-def current_directory() -> Path:
-    """Return the current working directory."""
-    return Path.cwd()
 
 
 def start_history_creation(args: argparse.Namespace) -> None:
