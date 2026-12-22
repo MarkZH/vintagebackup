@@ -128,6 +128,7 @@ This is an alternative to `--hard-link-count` and has the same trade-offs.
 
 - If a folder contains no files and none of its subfolders contain files, that folder will not appear in the backup.
 This is true whether the folders are actually empty or if a filter file removes them from the backup.
+- If a file or folder is renamed after a backup, the next backup process will copy the file or folder, even if the content has not changed.
 - Symbolic links are copied as symbolic links.
 The data they point to will not be copied to the backup.
 - Windows junction points are excluded by default.
