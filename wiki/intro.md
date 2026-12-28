@@ -20,6 +20,8 @@ The possible values for `<action>` are:
 - `-r` or `--recover` for recovering files from backup
 - `--recover-list` for listing files in a directory that can be recovered
 - `--find-missing` for finding files that are backed up but no longer appear among a user's files
+- `--history` for creating a history of a file from all unique backed up versions
+- `--history-list` for choosing a file from a menu for which to create a history
 - `--move-backup` for moving backups to another location
 - `--verify-only` to verify the most recent backup by comparing backed up files with the user's files without first creating a new backup
 - `--verify-checksum` to run a checksum operation to verify that backed up files have not changed since being created.
@@ -43,6 +45,7 @@ If multiple versions of Python are installed, make sure that a recent enough ver
 - [Delete old backups](delete.md)
 - [Purge files and folders from backups](purge.md)
 - [Find files that have gone missing](find_missing_files.md)
+- [Create history of backed up file](history.md)
 - [Move backups to new location](move_backups.md)
 - [Handling errors](error_handling.md)
 
