@@ -75,8 +75,7 @@ def unique_path_name(destination_path: Path) -> Path:
     unique_id = 0
     while unique_path.exists(follow_symlinks=False):
         unique_id += 1
-        new_path_name = f"{destination_path.stem}.{unique_id}{destination_path.suffix}"
-        unique_path = destination_path.parent/new_path_name
+        unique_path = destination_path.with_suffix(f".{unique_id}{destination_path.suffix}")
     return unique_path
 
 

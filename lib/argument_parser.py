@@ -229,15 +229,30 @@ This option requires the --backup-folder option to specify which
 backup location to search."""))
 
     only_one_action_group.add_argument(
-        "--list",
+        "--recover-list",
         metavar="DIRECTORY",
         nargs="?",
         const=".",
         help=format_help(
 """Recover a file or folder in the directory specified by the argument by first choosing what to
 recover from a list of everything that's ever been backed up. If there is no folder specified
-after --list, then the current directory is used. The backup location argument --backup-folder
-is required."""))
+after --recover-list, then the current directory is used. The backup location argument
+--backup-folder is required."""))
+
+    only_one_action_group.add_argument("--history", help=format_help(
+"""Create the history of the file in the argument by recovering unique copies of the file from
+backups. The copies will be put in the current folder and will be renamed to include the date that
+version of the file was backed up. The --backup-folder argument is required."""))
+
+    only_one_action_group.add_argument(
+        "--history-list",
+        metavar="DIRECTORY",
+        nargs="?",
+        const=".",
+        help=format_help(
+"""Create a history of a file as by --history after choosing a file from a menu of all files in the
+argument directory. If no directory is specified after --history-list, the current directory is
+used. The --backup-folder argument is required."""))
 
     only_one_action_group.add_argument("--find-missing", metavar="DIRECTORY", help=format_help(
 """Search through backups to find files that are no longer in the user's folder. The argument is

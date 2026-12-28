@@ -21,7 +21,8 @@ def search_backups(
         backup_folder: Path,
         *,
         missing_only: bool,
-        operation: str) -> Path | None:
+        operation: str,
+        only_files: bool) -> Path | None:
     """
     Choose a path from among all backups for all items in the given directory.
 
@@ -34,6 +35,7 @@ def search_backups(
         missing_only: Whether to limit menu items to paths that don't exist in the user's folder.
         operation: The name of the operation that called for this search. This will be put into
             the user choice prompt "Which path for {operation}:".
+        only_files: Only list files
 
     Returns:
         path: The path to a file or folder that will then be searched for among backups,
@@ -62,6 +64,9 @@ def search_backups(
     if not all_paths:
         logger.info("No backups found for the folder %s", search_directory)
         return None
+
+    if only_files:
+        all_paths = {(p, c) for p, c in all_paths if c == "File"}
 
     menu_list = sorted(all_paths)
     menu_choices = [f"{name} ({path_type})" for (name, path_type) in menu_list]
@@ -286,19 +291,24 @@ def start_recovery_from_backup(args: argparse.Namespace) -> None:
     recover_path(fs.absolute_path(args.recover), backup_folder, search=args.search)
 
 
-def choose_target_path_from_backups(args: argparse.Namespace) -> Path | None:
+def choose_target_path_from_backups(
+        args: argparse.Namespace,
+        operation: str,
+        *,
+        only_files: bool) -> Path | None:
     """
     Choose a path from a list of backed up files and folders from a given directory.
 
     Arguments:
         args: Parsed command line arguments.
+        operation: The operation that called this function: "recovery", "purging", etc.
+        only_files: Whether only files should be included in the menu.
 
     Returns:
         path: A path chosen by the user for recovering or purging.
     """
-    operation = "recovery" if args.list else "purging"
     backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
-    search_directory = fs.absolute_path(args.list or args.purge_list)
+    search_directory = fs.absolute_path(args.recover_list or args.purge_list or args.history_list)
     console.print_run_title(args, f"Listing files and directories for {operation}")
     logger.info("")
     logger.info("Searching for everything backed up from %s ...", search_directory)
@@ -306,7 +316,8 @@ def choose_target_path_from_backups(args: argparse.Namespace) -> Path | None:
         search_directory,
         backup_folder,
         missing_only=args.missing_only,
-        operation=operation)
+        operation=operation,
+        only_files=only_files)
 
 
 def choose_recovery_target_from_backups(args: argparse.Namespace) -> None:
@@ -317,6 +328,6 @@ def choose_recovery_target_from_backups(args: argparse.Namespace) -> None:
         args: Parsed command line options
     """
     backup_folder = fs.get_existing_path(args.backup_folder, "backup folder")
-    chosen_recovery_path = choose_target_path_from_backups(args)
+    chosen_recovery_path = choose_target_path_from_backups(args, "recovery", only_files=False)
     if chosen_recovery_path:
         recover_path(chosen_recovery_path, backup_folder, search=args.search)

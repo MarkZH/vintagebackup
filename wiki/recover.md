@@ -14,7 +14,7 @@ If something with the same name as the recovery target is already at the target'
 For example, if the file `important.docx` is being recovered and there is already a `important.docx` in the recovery destination, then the recovered file will be renamed to `important.1.docx`.
 The number will be incremented as needed to avoid overwriting any files.
 
-### `--list`
+### `--recover-list`
 
 The parameter to this option is a folder.
 If no folder is specified, the current directory is used.
