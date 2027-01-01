@@ -220,7 +220,7 @@ def backup_directory(
         action_counter: Counter[str],
         *,
         examine_whole_file: bool,
-        copy_probability: float) -> int:
+        copy_probability: float) -> tuple[int, int]:
     """
     Backup the files in a subfolder in the user's directory.
 
@@ -237,7 +237,7 @@ def backup_directory(
             both
 
     Returns:
-        size: Total size of copied files in bytes
+        sizes: Two sizes in bytes: copied files and all files
     """
     relative_path = current_user_path.relative_to(user_data_location)
     new_backup_directory = new_backup_path/relative_path
@@ -251,18 +251,20 @@ def backup_directory(
         examine_whole_file=examine_whole_file,
         copy_probability=copy_probability)
 
-    hardlink_files_to_backup(
+    linked_data_size = hardlink_files_to_backup(
         new_backup_directory,
         previous_backup_directory,
         files_to_link,
         files_to_copy,
         action_counter)
 
-    return copy_files_to_backup(
+    copied_data_size = copy_files_to_backup(
         current_user_path,
         new_backup_directory,
         files_to_copy,
         action_counter)
+
+    return copied_data_size, linked_data_size + copied_data_size
 
 
 def hardlink_files_to_backup(
@@ -270,7 +272,7 @@ def hardlink_files_to_backup(
         previous_backup_directory: Path | None,
         files_to_link: list[str],
         files_to_copy: list[str],
-        action_counter: Counter[str]) -> None:
+        action_counter: Counter[str]) -> int:
     """
     Hard link files to the previous backup.
 
@@ -284,7 +286,11 @@ def hardlink_files_to_backup(
         files_to_copy: If a hard link fails for a file, the file name will be added to the list for
             copying
         action_counter: The Counter keeping track of the number of backup actions
+
+    Returns:
+        size: The total size of files that were hardlinked
     """
+    total_size = 0
     for file_name in files_to_link:
         previous_backup = cast(Path, previous_backup_directory)/file_name
         new_backup = new_backup_directory/file_name
@@ -292,8 +298,11 @@ def hardlink_files_to_backup(
         if create_hard_link(previous_backup, new_backup):
             action_counter["linked files"] += 1
             logger.debug("Linked %s to %s", previous_backup, new_backup)
+            total_size += previous_backup.stat().st_size
         else:
             files_to_copy.append(file_name)
+
+    return total_size
 
 
 def copy_files_to_backup(
@@ -384,7 +393,7 @@ def create_new_backup(
         force_copy: bool,
         copy_probability: float,
         timestamp: datetime.datetime | None,
-        is_backup_move: bool = False) -> int:
+        is_backup_move: bool = False) -> tuple[int, int]:
     """
     Create a new dated backup.
 
@@ -402,7 +411,7 @@ def create_new_backup(
         is_backup_move: Used to customize log messages when moving a backup to a new location.
 
     Returns:
-        size: Total size of copied files in bytes
+        copy_size, total_size: Two sizes in bytes: copied files, backed up data
     """
     check_paths_for_validity(user_data_location, backup_location, filter_file)
 
@@ -441,9 +450,10 @@ def create_new_backup(
     action_counter: Counter[str] = Counter()
     logger.info("Filter file: %s", filter_file)
     logger.info("Running backup ...")
-    size_of_backup = 0
+    size_of_copies = 0
+    size_of_data = 0
     for current_user_path, user_file_names in Backup_Set(user_data_location, filter_file):
-        size_of_backup += backup_directory(
+        copy_size, total_size = backup_directory(
             user_data_location,
             staging_backup_path,
             last_backup_path,
@@ -452,6 +462,8 @@ def create_new_backup(
             action_counter,
             examine_whole_file=examine_whole_file,
             copy_probability=copy_probability)
+        size_of_copies += copy_size
+        size_of_data += total_size
 
     if staging_backup_path.is_dir():
         new_backup_path.parent.mkdir(parents=True, exist_ok=True)
@@ -464,7 +476,7 @@ def create_new_backup(
         examine_whole_file=examine_whole_file,
         force_copy=force_copy)
 
-    return size_of_backup
+    return size_of_copies, size_of_data
 
 
 def record_backup_info(
@@ -692,7 +704,7 @@ def start_backup(args: argparse.Namespace) -> None:
 
     with Backup_Lock(backup_folder, "backup"):
         filter_file = fs.path_or_none(args.filter)
-        backup_space_taken = create_new_backup(
+        backup_space_taken, backup_total_size = create_new_backup(
             user_folder,
             backup_folder,
             filter_file=filter_file,
@@ -701,10 +713,13 @@ def start_backup(args: argparse.Namespace) -> None:
             copy_probability=copy_probability(args),
             timestamp=None)
 
-        log_backup_size(args.free_up, backup_space_taken)
+        log_backup_size(args.free_up, backup_space_taken, backup_total_size)
 
 
-def log_backup_size(free_up_parameter: str | None, backup_space_taken: int) -> None:
+def log_backup_size(
+        free_up_parameter: str | None,
+        backup_space_taken: int,
+        backup_total_size: int) -> None:
     """
     Log size of previous backup and warn user if backup is near or over --free-up parameter.
 
@@ -714,6 +729,7 @@ def log_backup_size(free_up_parameter: str | None, backup_space_taken: int) -> N
     Arguments:
         free_up_parameter: The value given to the --free-up command line option
         backup_space_taken: The space taken by the most recent backup
+        backup_total_size: The total size of the backed up data
     """
     if free_up_parameter == "auto":
         free_up_parameter = ""
@@ -727,6 +743,7 @@ def log_backup_size(free_up_parameter: str | None, backup_space_taken: int) -> N
     log_destination("Backup space used: %s%s", fs.byte_units(backup_space_taken), free_up_text)
     if is_warning:
         logger.warning("Consider increasing the size of the --free-up parameter.")
+    logger.info("Total size of backed up data: %s", fs.byte_units(backup_total_size))
 
 
 def parse_probability(probability_str: str) -> float:
