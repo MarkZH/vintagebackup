@@ -15,6 +15,6 @@ if __name__ == "__main__":
         logger = logging.getLogger()
         logger.setLevel(logging.INFO)
         logger.addHandler(logging.StreamHandler(sys.stdout))
-        sys.exit(main.main(sys.argv, testing=False))
+        sys.exit(main.main(sys.argv))
     except KeyboardInterrupt:
         sys.exit(1)

@@ -6,7 +6,6 @@ import argparse
 import sys
 import textwrap
 from pathlib import Path
-from typing import TextIO
 
 import lib.configuration as config
 import lib.exceptions as exc
@@ -644,21 +643,11 @@ def parse_command_line(argv: list[str]) -> argparse.Namespace:
         return command_line_args
 
 
-def print_usage(destination: TextIO | None = None) -> None:
-    """
-    Print short instructions for the command line options.
-
-    Arguments:
-        destination: Where to print command line usage information. If None, print to stdout.
-    """
-    argument_parser().print_usage(destination)
+def print_usage() -> None:
+    """Print short instructions for the command line options."""
+    argument_parser().print_usage(sys.stdout)
 
 
-def print_help(destination: TextIO | None = None) -> None:
-    """
-    Print full manual for Vintage Backup.
-
-    Arguments:
-        destination: Where to print command line usage information. If None, print to stdout.
-    """
-    argument_parser().print_help(destination)
+def print_help() -> None:
+    """Print full manual for Vintage Backup."""
+    argument_parser().print_help(sys.stdout)
