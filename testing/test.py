@@ -5354,33 +5354,51 @@ class BackupSpaceWarningTests(unittest.TestCase):
     def test_backup_space_logged_when_no_free_up_parameter(self) -> None:
         """Test backup space taken reported if no --free-up parameter."""
         with self.assertLogs(level=logging.INFO) as logs:
-            bak.log_backup_size(None, 1)
-        self.assertEqual(logs.output, ["INFO:root:", "INFO:root:Backup space used: 1.000 B"])
+            bak.log_backup_size(None, 1, 2)
+        self.assertEqual(
+            logs.output, [
+                "INFO:root:",
+                "INFO:root:Backup space used: 1.000 B",
+                "INFO:root:Total size of backed up data: 2.000 B"])
 
     def test_backup_space_logged_when_backup_smaller_than_free_up_parameter(self) -> None:
         """Test space taken reported if backup's size is smaller than --free-up parameter."""
         with self.assertLogs(level=logging.INFO) as logs:
-            bak.log_backup_size("10", 2)
+            bak.log_backup_size("10", 2, 4000)
         space_message = "INFO:root:Backup space used: 2.000 B (20% of --free-up)"
-        self.assertEqual(logs.output, ["INFO:root:", space_message])
+        self.assertEqual(
+            logs.output, [
+                "INFO:root:",
+                space_message,
+                "INFO:root:Total size of backed up data: 4.000 kB"])
 
     def test_warning_if_backup_space_close_to_free_up_parameter(self) -> None:
         """Test warning logged if space taken by backup is close to --free-up parameter."""
-        with self.assertLogs(level=logging.WARNING) as logs:
-            bak.log_backup_size("100", 91)
+        with self.assertLogs(level=logging.INFO) as logs:
+            bak.log_backup_size("100", 91, 101)
         prefix = "WARNING:root:"
         space_message = f"{prefix}Backup space used: 91.00 B (91% of --free-up)"
         consider_warning = f"{prefix}Consider increasing the size of the --free-up parameter."
-        self.assertEqual(logs.output, [space_message, consider_warning])
+        self.assertEqual(
+            logs.output, [
+                "INFO:root:",
+                space_message,
+                consider_warning,
+                "INFO:root:Total size of backed up data: 101.0 B"])
 
     def test_warning_if_backup_space_bigger_than_free_up_parameter(self) -> None:
         """Test warning logged if space taken by backup is larger than --free-up parameter."""
-        with self.assertLogs(level=logging.WARNING) as logs:
-            bak.log_backup_size("100", 101)
+        with self.assertLogs(level=logging.INFO) as logs:
+            bak.log_backup_size("100", 101, 150301)
         prefix = "WARNING:root:"
         space_message = f"{prefix}Backup space used: 101.0 B (101% of --free-up)"
         consider_warning = f"{prefix}Consider increasing the size of the --free-up parameter."
-        self.assertEqual(logs.output, [space_message, consider_warning])
+        self.assertEqual(
+            logs.output, [
+                "INFO:root:",
+                space_message,
+                consider_warning,
+                "INFO:root:Total size of backed up data: 150.3 kB"])
 
 
 class LastNBackupTests(TestCaseWithTemporaryFilesAndFolders):
