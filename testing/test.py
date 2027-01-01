@@ -64,7 +64,7 @@ def main_no_log(args: list[str]) -> int:
     Returns:
         exit_code: The exit code of the call to main.main()
     """
-    return main.main([*args, "--log", os.devnull], testing=True)
+    return main.main([*args, "--log", os.devnull])
 
 
 def main_assert_no_error_log(args: list[str], testcase: unittest.TestCase) -> int:
@@ -505,6 +505,7 @@ def datetime_range(
     yield from (start + i*period for i in range(count))
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class BackupTests(TestCaseWithTemporaryFilesAndFolders):
     """Test the main backup procedure."""
 
@@ -1998,6 +1999,7 @@ class MockCopy2:
         self.original_copy2(user_file, new_backup_file, follow_symlinks=follow_symlinks)
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class DeleteBackupTests(TestCaseWithTemporaryFilesAndFolders):
     """Test deleting backups."""
 
@@ -2682,6 +2684,7 @@ class DeleteBackupTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(len(backups), expected_backups_remaining)
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class MoveBackupsTests(TestCaseWithTemporaryFilesAndFolders):
     """Test moving backup sets to a different location."""
 
@@ -2858,6 +2861,7 @@ def read_paths_file(verify_file: TextIO) -> set[Path]:
     return files_from_verify
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
     """Test backup verification."""
 
@@ -3033,8 +3037,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--verify",
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         last_verify_date = verify.last_verification(self.backup_path)
         self.assertIsNotNone(last_verify_date)
@@ -3053,8 +3056,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--verify",
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
         backups = util.all_backups(self.backup_path)
@@ -3072,8 +3074,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                     "-u", str(self.user_path),
                     "-b", str(self.backup_path),
                     "--verify",
-                    "--log", str(self.log_path)],
-                    testing=True)
+                    "--log", str(self.log_path)])
             self.assertEqual(exit_code, 0)
 
         last_verification_date = verify.last_verification(self.backup_path)
@@ -3089,8 +3090,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--verify-every", "1d",
-            "-l", str(self.log_path)],
-            testing=True)
+            "-l", str(self.log_path)])
         self.assertIsNotNone((self.backup_path/verify.verify_matching_file_name).is_file())
 
     def test_verification_created_after_enough_time_passes_without_a_verification(self) -> None:
@@ -3103,8 +3103,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                     "-u", str(self.user_path),
                     "-b", str(self.backup_path),
                     "--verify-every", "3d",
-                    "-l", str(self.log_path)],
-                    testing=True)
+                    "-l", str(self.log_path)])
             self.assertEqual(exit_code, 0)
 
         backups = util.all_backups(self.backup_path)
@@ -3215,8 +3214,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-b", str(self.backup_path),
             "--no-verify",
             "--verify-every", "1m",
-            "-l", str(self.log_path)],
-            testing=True)
+            "-l", str(self.log_path)])
         self.assertFalse((util.all_backups(self.backup_path)[0]/verify.verify_matching_file_name).exists())
 
     def test_no_verify_overrides_verify(self) -> None:
@@ -3227,8 +3225,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-b", str(self.backup_path),
             "--no-verify",
             "--verify",
-            "-l", str(self.log_path)],
-            testing=True)
+            "-l", str(self.log_path)])
         self.assertFalse((util.all_backups(self.backup_path)[0]/verify.verify_matching_file_name).exists())
 
     def test_checksum_verification(self) -> None:
@@ -3298,8 +3295,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--checksum",
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         last_checksum_date = verify.last_checksum(self.backup_path)
         self.assertIsNotNone(last_checksum_date)
@@ -3318,8 +3314,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--checksum",
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
         backups = util.all_backups(self.backup_path)
@@ -3337,8 +3332,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                     "-u", str(self.user_path),
                     "-b", str(self.backup_path),
                     "--checksum",
-                    "--log", str(self.log_path)],
-                    testing=True)
+                    "--log", str(self.log_path)])
             self.assertEqual(exit_code, 0)
 
         last_checksum_date = verify.last_checksum(self.backup_path)
@@ -3354,8 +3348,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--checksum-every", "1d",
-            "-l", str(self.log_path)],
-            testing=True)
+            "-l", str(self.log_path)])
         self.assertTrue((util.all_backups(self.backup_path)[0]/verify.checksum_file_name).is_file())
 
     def test_checksum_created_after_enough_time_passes_without_a_checksum(self) -> None:
@@ -3368,8 +3361,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                     "-u", str(self.user_path),
                     "-b", str(self.backup_path),
                     "--checksum-every", "3d",
-                    "-l", str(self.log_path)],
-                    testing=True)
+                    "-l", str(self.log_path)])
             self.assertEqual(exit_code, 0)
 
         backups = util.all_backups(self.backup_path)
@@ -3480,8 +3472,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-b", str(self.backup_path),
             "--no-checksum",
             "--checksum-every", "1m",
-            "-l", str(self.log_path)],
-            testing=True)
+            "-l", str(self.log_path)])
         self.assertFalse((util.all_backups(self.backup_path)[0]/verify.checksum_file_name).exists())
 
     def test_no_checksum_overrides_checksum(self) -> None:
@@ -3492,8 +3483,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-b", str(self.backup_path),
             "--no-checksum",
             "--checksum",
-            "-l", str(self.log_path)],
-            testing=True)
+            "-l", str(self.log_path)])
         self.assertFalse((util.all_backups(self.backup_path)[0]/verify.checksum_file_name).exists())
 
     def test_verifying_checksum_with_no_changes_does_not_create_result_file(self) -> None:
@@ -3503,8 +3493,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--checksum",
-            "--log", str(self.log_path)],
-        testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         backup_folder = util.find_previous_backup(self.backup_path)
         self.assertIsNotNone(backup_folder)
@@ -3525,8 +3514,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--checksum",
-            "--log", str(self.log_path)],
-        testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         backup_folder = util.find_previous_backup(self.backup_path)
         self.assertIsNotNone(backup_folder)
@@ -3557,8 +3545,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--checksum",
-            "--log", str(self.log_path)],
-        testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         backup_folder = util.find_previous_backup(self.backup_path)
         self.assertIsNotNone(backup_folder)
@@ -3590,8 +3577,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
             "--checksum",
-            "--log", str(self.log_path)],
-        testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         backup_folder = util.find_previous_backup(self.backup_path)
         self.assertIsNotNone(backup_folder)
@@ -3636,8 +3622,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                 "-u", str(self.user_path),
                 "-b", str(self.backup_path),
                 "-l", str(self.log_path),
-                "--checksum"],
-                testing=True)
+                "--checksum"])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
         with patch("lib.backup.datetime", Now_Mock()):
@@ -3645,8 +3630,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                 "-u", str(self.user_path),
                 "-b", str(self.backup_path),
                 "-l", str(self.log_path),
-                "--checksum"],
-                testing=True)
+                "--checksum"])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
 
@@ -3664,8 +3648,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-b", str(self.backup_path),
             "-l", str(self.log_path),
             "--verify-checksum", str(self.user_path),
-            "--oldest"],
-            testing=True)
+            "--oldest"])
         self.assertEqual(exit_code, 0)
 
         checksum_verify_path = self.user_path/verify.verify_checksum_file_name
@@ -3686,8 +3669,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                 "-u", str(self.user_path),
                 "-b", str(self.backup_path),
                 "-l", str(self.log_path),
-                "--checksum"],
-                testing=True)
+                "--checksum"])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
         with patch("lib.backup.datetime", Now_Mock()):
@@ -3695,8 +3677,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                 "-u", str(self.user_path),
                 "-b", str(self.backup_path),
                 "-l", str(self.log_path),
-                "--checksum"],
-                testing=True)
+                "--checksum"])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
 
@@ -3714,8 +3695,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             "-b", str(self.backup_path),
             "-l", str(self.log_path),
             "--verify-checksum", str(self.user_path),
-            "--newest"],
-            testing=True)
+            "--newest"])
         self.assertEqual(exit_code, 0)
 
         checksum_verify_path = self.user_path/verify.verify_checksum_file_name
@@ -3736,8 +3716,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                 "-u", str(self.user_path),
                 "-b", str(self.backup_path),
                 "-l", str(self.log_path),
-                "--checksum"],
-                testing=True)
+                "--checksum"])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
         with patch("lib.backup.datetime", Now_Mock()):
@@ -3745,8 +3724,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
                 "-u", str(self.user_path),
                 "-b", str(self.backup_path),
                 "-l", str(self.log_path),
-                "--checksum"],
-                testing=True)
+                "--checksum"])
         self.assertEqual(exit_code, 0)
         default_backup(self.user_path, self.backup_path)
 
@@ -3764,8 +3742,7 @@ class VerificationTests(TestCaseWithTemporaryFilesAndFolders):
             exit_code = main.main([
                 "-b", str(self.backup_path),
                 "-l", str(self.log_path),
-                "--verify-checksum", str(self.user_path)],
-                testing=True)
+                "--verify-checksum", str(self.user_path)])
         self.assertEqual(exit_code, 0)
 
         checksum_verify_path = self.user_path/verify.verify_checksum_file_name
@@ -4015,6 +3992,7 @@ checksum:
             (f"Configuation file does not exist: {self.config_path}",))
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class RestorationTests(TestCaseWithTemporaryFilesAndFolders):
     """Test that restoring backups works correctly."""
 
@@ -4306,6 +4284,7 @@ class RestorationTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(restore_log.output, [f"ERROR:root:No backups found in {self.backup_path}"])
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class BackupLockTests(TestCaseWithTemporaryFilesAndFolders):
     """Test that the lock prevents simultaneous access to a backup location."""
 
@@ -4380,6 +4359,7 @@ class BackupLockTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(logs.output, [f"ERROR:root:Could not find backup folder: {non_existent}"])
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class CopyProbabilityTests(TestCaseWithTemporaryFilesAndFolders):
     """Test that copy probability or hard link count causes identical files to be copied."""
 
@@ -5809,8 +5789,7 @@ class LogTests(TestCaseWithTemporaryFilesAndFolders):
         exit_code = main.main([
             "--user-folder", str(self.user_path),
             "--backup-folder", str(self.backup_path),
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         selected_log_path = backup_info.primary_log_path(None, str(self.backup_path))
         self.assertEqual(selected_log_path, self.log_path)
@@ -5823,8 +5802,7 @@ class LogTests(TestCaseWithTemporaryFilesAndFolders):
         exit_code = main.main([
             "--user-folder", str(self.user_path),
             "--backup-folder", str(self.backup_path),
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         log_path_2 = self.user_path/"log2.txt"
         selected_log_file = backup_info.primary_log_path(str(log_path_2), str(self.backup_path))
@@ -5875,8 +5853,7 @@ class LogTests(TestCaseWithTemporaryFilesAndFolders):
             exit_code = main.main([
                 "-u", str(self.user_path),
                 "-b", str(self.backup_path),
-                "-l", str(self.log_path)],
-                testing=True)
+                "-l", str(self.log_path)])
         self.assertEqual(exit_code, 0)
 
         if fs.default_log_file_name.is_file():
@@ -5990,6 +5967,7 @@ def close_all_file_logs() -> None:
         logger.removeHandler(handler)
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class ErrorLogTests(TestCaseWithTemporaryFilesAndFolders):
     """Tests for generating a second log file with only errors."""
 
@@ -6034,20 +6012,19 @@ class ErrorLogTests(TestCaseWithTemporaryFilesAndFolders):
         self.assertEqual(error_log_lines, error_file_lines)
 
 
+@patch("lib.argument_parser.sys.stdout", io.StringIO())
 class HelpTests(unittest.TestCase):
     """Make sure argument parser help commands run without error."""
 
     def test_full_help_text_prints_without_error(self) -> None:
         """Test help text has no errors."""
         with self.assertNoLogs():
-            ignore = io.StringIO()
-            argparse.print_help(ignore)
+            argparse.print_help()
 
     def test_usage_text_prints_without_error(self) -> None:
         """Test help text has no errors."""
         with self.assertNoLogs():
-            ignore = io.StringIO()
-            argparse.print_usage(ignore)
+            argparse.print_usage()
 
 
 class MenuTests(unittest.TestCase):
@@ -6455,8 +6432,7 @@ class BackupInfoTests(TestCaseWithTemporaryFilesAndFolders):
         exit_code = main.main([
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         self.assertTrue(backup_info_file.exists())
         self.assertTrue(self.log_path.exists())
@@ -6471,8 +6447,7 @@ class BackupInfoTests(TestCaseWithTemporaryFilesAndFolders):
         exit_code = main.main([
             "-u", str(self.user_path),
             "-b", str(self.backup_path),
-            "--log", str(self.log_path)],
-            testing=True)
+            "--log", str(self.log_path)])
         self.assertEqual(exit_code, 0)
         self.assertTrue(backup_info_file.exists())
 

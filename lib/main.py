@@ -94,14 +94,12 @@ def backup_cycle(args: argparse.Namespace) -> None:
                     "create a backup.") from None
 
 
-def main(argv: list[str], *, testing: bool) -> int:
+def main(argv: list[str]) -> int:
     """
     Start the main program.
 
     Arguments:
         argv: A list of command line arguments as from sys.argv
-        testing: Whether this function is being run during testing. If True, some console output
-            will be disabled.
 
     Returns:
         int: Exit code: 0 for success, 1 for failure.
@@ -136,8 +134,7 @@ def main(argv: list[str], *, testing: bool) -> int:
         action(args)
         return 0
     except exc.CommandLineError as error:
-        if not testing:
-            argparser.print_usage()
+        argparser.print_usage()
         logger.error(error)
     except (exc.ConcurrencyError, exc.OutOfSpaceError, exc.FilterFileError) as error:
         logger.error(error)
